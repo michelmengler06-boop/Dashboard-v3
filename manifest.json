@@ -1,0 +1,16 @@
+{
+  "name": "Life OS — Michel",
+  "short_name": "Life OS",
+  "description": "Hunter System personale: studio, palestra, abitudini, vita, statistiche.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07070d",
+  "theme_color": "#0f0a1e",
+  "lang": "it-CH",
+  "categories": ["lifestyle", "productivity", "health"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

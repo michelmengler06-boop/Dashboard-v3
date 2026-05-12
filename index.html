@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="it-CH">
+<head>
+<meta charset="UTF-8">
+<title>Life OS — Michel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<meta name="theme-color" content="#0f0a1e">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+
+<!-- Display font sci-fi per titoli + Inter Variable per body -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Background nebula layers (parallax animato) -->
+<div class="nebula" aria-hidden="true">
+  <span class="neb-orb n1"></span>
+  <span class="neb-orb n2"></span>
+  <span class="neb-orb n3"></span>
+  <span class="neb-grid"></span>
+</div>
+
+<!-- Confetti canvas (level up) -->
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="toast-stack" id="toasts" aria-live="polite"></div>
+<div id="modal-root"></div>
+
+<main class="app">
+
+  <!-- ====================== HUB ====================== -->
+  <section class="view on" data-view="hub">
+    <article class="card system hero" id="hero">
+      <div class="top">
+        <div>
+          <p class="greet" id="greet">Caricamento…</p>
+          <div class="dateline" id="dateline"></div>
+        </div>
+        <div class="chips">
+          <span class="chip score" title="Score giornaliero su 100"><span id="score-today">0</span>/100</span>
+          <span class="chip streak" title="Streak giorni attivi consecutivi">🔥 <span id="streak-days">0</span>d</span>
+          <span class="chip gold"   title="Gold accumulata">💰 <span id="gold">0</span></span>
+          <button class="chip settings-chip" id="settings-btn" title="Impostazioni">⚙</button>
+        </div>
+      </div>
+
+      <!-- Achievement showcase: 3 trofei pinnati dalla trophy hall -->
+      <div class="showcase" id="showcase"></div>
+
+      <div class="hunter">
+        <div class="avatar-wrap">
+          <svg class="avatar-runes" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="rune-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#bda7ff" stop-opacity="0.8"/>
+                <stop offset="50%" stop-color="#9cf4df" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#76a9ff" stop-opacity="0.8"/>
+              </linearGradient>
+            </defs>
+            <g class="ring-outer" fill="none" stroke="url(#rune-grad)" stroke-width="1.2">
+              <circle cx="60" cy="60" r="56"/>
+              <path d="M60 4 L62 12 L60 14 L58 12 Z M116 60 L108 62 L106 60 L108 58 Z M60 116 L58 108 L60 106 L62 108 Z M4 60 L12 58 L14 60 L12 62 Z"/>
+            </g>
+            <g class="ring-inner" fill="none" stroke="url(#rune-grad)" stroke-width="1" stroke-dasharray="4 8">
+              <circle cx="60" cy="60" r="48"/>
+            </g>
+            <g class="ring-mid" fill="url(#rune-grad)" opacity="0.6">
+              <circle cx="60" cy="6"  r="1.5"/>
+              <circle cx="114" cy="60" r="1.5"/>
+              <circle cx="60" cy="114" r="1.5"/>
+              <circle cx="6"  cy="60"  r="1.5"/>
+            </g>
+          </svg>
+          <div class="avatar" id="avatar">M</div>
+        </div>
+        <div class="hunter-info">
+          <div class="name" id="char-name">Michel Mengler</div>
+          <div class="meta">
+            <span class="rank-badge" id="rank">E</span>
+            <span id="char-class">Imprenditore</span>
+            <span id="char-level">Lv. 1</span>
+          </div>
+          <div class="bars">
+            <div class="bar xp"><span class="lbl">XP</span><div class="track"><div class="fill" id="bar-xp" style="width:0%"></div></div><span class="val" id="val-xp">0 / 100</span></div>
+            <div class="bar hp"><span class="lbl">HP</span><div class="track"><div class="fill" id="bar-hp" style="width:100%"></div></div><span class="val" id="val-hp">100 / 100</span></div>
+            <div class="bar mp"><span class="lbl">MP</span><div class="track"><div class="fill" id="bar-mp" style="width:100%"></div></div><span class="val" id="val-mp">50 / 50</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="attrs" id="attrs"></div>
+
+      <div class="quests">
+        <h4>⚔ Daily Quest <span class="muted" id="quest-progress" style="margin-left:auto;font-size:9px"></span></h4>
+        <div id="quests-list"></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Score 14 giorni <span class="right muted" id="score-trend"></span></h3>
+      <div class="score-chart" id="score-chart"></div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Status · attributi</h3>
+      <div class="radar-wrap"><svg id="radar" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Trophy hall <span class="right muted" id="trophy-count">0 / 0</span></h3>
+      <p class="muted" style="margin:-4px 0 8px;font-size:11px">Tap su un trofeo sbloccato → lo pinni nella showcase (max 3).</p>
+      <div class="trophy-grid" id="trophy-grid"></div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Goals trimestrali <span class="right muted" id="goals-quarter"></span></h3>
+      <p class="muted" style="margin:-4px 0 8px;font-size:11px">3–5 obiettivi a 90gg. Spunta una settimana per ogni progresso (+40 XP).</p>
+      <div id="goals-list"></div>
+      <div class="form-grid" style="margin-top:8px">
+        <div class="row">
+          <input id="goal-title" placeholder="Es. Media 5.5 in matematica · 100 trazioni · leggere 6 libri">
+          <button class="btn" id="goal-add">＋</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Notebook rapido</h3>
+      <div class="form-grid">
+        <textarea id="quick-note" rows="2" placeholder="Pensiero veloce, idea, nota…"></textarea>
+        <div class="row"><button class="btn" id="save-note">Salva (+5 XP WIS)</button></div>
+      </div>
+      <div id="notes-list" style="margin-top:8px"></div>
+    </article>
+  </section>
+
+  <!-- ====================== AGENDA ====================== -->
+  <section class="view" data-view="agenda">
+    <article class="card">
+      <div class="cal-head">
+        <button class="btn icon" id="cal-prev">‹</button>
+        <div class="cal-title" id="cal-title">—</div>
+        <button class="btn icon" id="cal-next">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">
+        Giorno selezionato <span class="badge" id="day-title">Oggi</span>
+        <span class="right muted" id="day-count">0 task</span>
+      </h3>
+      <div class="form-grid">
+        <input id="tk-title" placeholder="Task: studiare, palestra, chiamata…">
+        <div class="row">
+          <input id="tk-time" type="time" style="flex:1">
+          <select id="tk-cat">
+            <option value="study">📚 Studio</option>
+            <option value="workout">⚡ Allenamento</option>
+            <option value="nutrition">🥗 Nutrizione</option>
+            <option value="personal">✦ Personale</option>
+            <option value="health">❤ Salute</option>
+            <option value="other">• Altro</option>
+          </select>
+        </div>
+        <div class="row">
+          <select id="tk-prio" style="flex:1">
+            <option value="bassa">Priorità bassa</option>
+            <option value="media" selected>Priorità media</option>
+            <option value="alta">Priorità alta</option>
+          </select>
+          <button class="btn" id="tk-add">＋</button>
+        </div>
+      </div>
+      <div id="day-tasks" style="margin-top:10px"></div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Eisenhower · zone di battaglia</h3>
+      <div class="eisen" id="eisen">
+        <div class="eq q1" data-q="q1">
+          <h6>🔥 BOSS ROOM <span class="add" data-add="q1">＋</span></h6>
+          <div class="micro">Urgente · Importante</div>
+          <div data-list="q1"></div>
+        </div>
+        <div class="eq q2" data-q="q2">
+          <h6>🧙 TRAINING <span class="add" data-add="q2">＋</span></h6>
+          <div class="micro">Importante · Non urgente</div>
+          <div data-list="q2"></div>
+        </div>
+        <div class="eq q3" data-q="q3">
+          <h6>🤝 DELEGATE <span class="add" data-add="q3">＋</span></h6>
+          <div class="micro">Urgente · Non importante</div>
+          <div data-list="q3"></div>
+        </div>
+        <div class="eq q4" data-q="q4">
+          <h6>🗑 DELETE <span class="add" data-add="q4">＋</span></h6>
+          <div class="micro">Né urgente né importante</div>
+          <div data-list="q4"></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Eventi prossimi 7 giorni</h3>
+      <div id="events-list"></div>
+      <div class="form-grid">
+        <div class="row">
+          <input id="ev-title" placeholder="Nuovo evento…" style="flex:2">
+          <input id="ev-when" type="datetime-local" style="flex:1">
+          <button class="btn" id="ev-add">＋</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ====================== STUDIO ====================== -->
+  <section class="view" data-view="studio">
+    <article class="card">
+      <h3 class="card-title">Kanban compiti</h3>
+      <div class="form-grid">
+        <div class="row">
+          <input id="task-title" placeholder="Nuovo compito…">
+          <select id="task-subj" style="max-width:130px"></select>
+        </div>
+        <div class="row">
+          <input id="task-due" type="date" style="flex:1">
+          <select id="task-prio" style="max-width:110px">
+            <option value="bassa">Bassa</option>
+            <option value="media" selected>Media</option>
+            <option value="alta">Alta</option>
+          </select>
+          <button class="btn" id="task-add">＋</button>
+        </div>
+      </div>
+      <div class="kanban">
+        <div class="kcol" data-col="todo"><h5>📋 Da fare</h5><div data-tasks="todo"></div></div>
+        <div class="kcol" data-col="doing"><h5>⚡ In corso</h5><div data-tasks="doing"></div></div>
+        <div class="kcol" data-col="done"><h5>✓ Fatto</h5><div data-tasks="done"></div></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Pomodoro · Deep Work</h3>
+      <div class="pomo">
+        <div class="pomo-ring">
+          <svg viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="pomo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9580ff"/>
+                <stop offset="100%" stop-color="#9cf4df"/>
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+            <circle id="pomo-circle" cx="60" cy="60" r="54" fill="none" stroke="url(#pomo-grad)" stroke-width="8"
+              stroke-dasharray="339.292" stroke-dashoffset="0" stroke-linecap="round"/>
+          </svg>
+          <div class="pt" id="pomo-time">25:00</div>
+          <div class="ps" id="pomo-phase">Focus</div>
+        </div>
+        <div class="pomo-ctrl">
+          <div class="pomo-presets" id="pomo-presets">
+            <button data-preset="25-5" class="on">25/5</button>
+            <button data-preset="50-10">50/10</button>
+            <button data-preset="90-20">90/20</button>
+          </div>
+          <div class="row">
+            <button class="btn" id="pomo-start" style="flex:1">▶ Start</button>
+            <button class="btn ghost" id="pomo-reset">⟲</button>
+          </div>
+          <div class="pomo-stats">Oggi <strong id="pomo-today">0</strong> · Streak <strong id="pomo-streak">0</strong></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">
+        Registro voti CH 1–6
+        <span class="badge">media: <strong id="grades-mean">—</strong></span>
+      </h3>
+      <div class="grades" id="grades-grid"></div>
+      <div class="form-grid">
+        <div class="row">
+          <select id="grade-subj" style="flex:1"></select>
+          <select id="grade-val" style="max-width:90px"></select>
+          <button class="btn" id="grade-add">＋</button>
+        </div>
+        <div class="row">
+          <input id="new-subj" placeholder="Nuova materia (es. Storia)">
+          <input id="new-subj-emoji" maxlength="2" placeholder="📚" style="max-width:64px">
+          <button class="btn ghost" id="new-subj-add">+ materia</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Skill tree · materia</h3>
+      <p class="muted">Ogni nodo si sblocca quando completi una task taggata con quell'argomento. Tap = aggiungi argomento alla materia selezionata.</p>
+      <div class="row" style="margin-top:6px">
+        <select id="skill-subj" style="flex:1"></select>
+        <input id="skill-node" placeholder="Argomento (es. Equazioni di 2°)" style="flex:2">
+        <button class="btn ghost" id="skill-add">＋</button>
+      </div>
+      <div class="skill-tree" id="skill-tree"></div>
+    </article>
+  </section>
+
+  <!-- ====================== PALESTRA ====================== -->
+  <section class="view" data-view="workout">
+    <article class="card">
+      <h3 class="card-title">Schede <span class="right"><button class="btn sm green" id="new-program">+ scheda</button></span></h3>
+      <div class="programs" id="programs-bar"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="program-name" placeholder="Nome scheda" style="flex:2">
+        <button class="btn ghost" id="program-rename">Rinomina</button>
+        <button class="btn ghost" id="program-delete">🗑</button>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="session-banner">
+        <div>
+          <b id="prev-title">Nessuna sessione precedente</b>
+          <p id="prev-meta">Compila la scheda. Dalla seconda volta i set partono dai valori dell'ultima volta.</p>
+        </div>
+        <button class="btn green" id="load-prev">↺ ultima volta</button>
+      </div>
+
+      <div id="exercise-list"></div>
+
+      <div class="form-grid" style="margin-top:8px">
+        <div class="row">
+          <input id="ex-name" placeholder="Nuovo esercizio (es. Panca piana)">
+          <button class="btn ghost" id="ex-add">+ esercizio</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <button class="btn green" id="finish-workout" style="flex:1">✓ Salva sessione (+50 XP STR/VIT)</button>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Progressione esercizio</h3>
+      <div class="row">
+        <select id="pr-select" style="flex:2"></select>
+        <select id="pr-metric" style="max-width:140px">
+          <option value="kg">Peso max (kg)</option>
+          <option value="volume">Volume</option>
+          <option value="reps">Rep medie</option>
+        </select>
+      </div>
+      <div class="line-chart" id="pr-chart" style="margin-top:8px"></div>
+      <div id="pr-stats" class="muted" style="margin-top:6px"></div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Improvement log</h3>
+      <div id="improvement-log"></div>
+    </article>
+  </section>
+
+  <!-- ====================== ABITUDINI ====================== -->
+  <section class="view" data-view="habits">
+    <article class="card">
+      <h3 class="card-title">Abitudini · oggi <span class="right muted" id="freeze-count">freeze 2/2</span></h3>
+      <div id="habits-today"></div>
+      <div class="form-grid">
+        <div class="row">
+          <input id="habit-name" placeholder="Nuova abitudine…">
+          <input id="habit-emoji" maxlength="2" placeholder="✨" style="max-width:64px">
+          <button class="btn" id="habit-add">＋</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Heatmap mensile <span class="badge" id="habits-month-label"></span></h3>
+      <div id="habits-month" class="habits-month"></div>
+    </article>
+  </section>
+
+  <!-- ====================== VITA ====================== -->
+  <section class="view" data-view="vita">
+    <article class="card">
+      <h3 class="card-title">Food log oggi <span class="right" id="food-totals">0 kcal · 0g pro</span></h3>
+      <div id="food-list"></div>
+      <div class="form-grid">
+        <input id="food-name" placeholder="Es. riso, pollo, yogurt greco…">
+        <div class="row">
+          <input id="food-kcal" type="number" placeholder="kcal" inputmode="numeric">
+          <input id="food-pro" type="number" placeholder="proteine g" inputmode="numeric">
+          <select id="food-meal" style="max-width:120px">
+            <option>Colazione</option>
+            <option>Pranzo</option>
+            <option>Cena</option>
+            <option>Snack</option>
+          </select>
+        </div>
+        <button class="btn green" id="food-add">+ Salva pasto</button>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Recovery · sonno e peso</h3>
+      <div class="form-grid">
+        <div class="row">
+          <div style="flex:1">
+            <label class="label">Sonno (ore)</label>
+            <input id="sleep-h" type="number" step="0.1" placeholder="8" inputmode="decimal">
+          </div>
+          <div style="flex:1">
+            <label class="label">Peso (kg)</label>
+            <input id="body-w" type="number" step="0.1" placeholder="75" inputmode="decimal">
+          </div>
+        </div>
+        <button class="btn" id="body-save">Salva check-in (+5 XP VIT)</button>
+      </div>
+      <div class="macro-grid">
+        <div class="macro"><div class="k">Sonno medio 7g</div><div class="v" id="avg-sleep">—</div></div>
+        <div class="macro"><div class="k">Peso ultimo</div><div class="v" id="last-weight">—</div></div>
+        <div class="macro"><div class="k">Proteine 7g</div><div class="v" id="avg-pro">—</div></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Stats · ultimi 7 giorni</h3>
+      <div class="macro-grid">
+        <div class="macro"><div class="k">Workout</div><div class="v" id="kpi-wo">0</div><div class="sub">sessioni</div></div>
+        <div class="macro"><div class="k">Volume</div><div class="v" id="kpi-vol">0</div><div class="sub">kg totali</div></div>
+        <div class="macro"><div class="k">Task done</div><div class="v" id="kpi-tk">0</div><div class="sub">completate</div></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Insights · correlazioni automatiche</h3>
+      <p class="muted" style="margin:-4px 0 8px;font-size:11px">Calcolate sugli ultimi 30 giorni di dati. Più logghi, più accurate.</p>
+      <div id="insights-list"></div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Compare · periodo vs periodo</h3>
+      <div id="compare-grid"></div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">Backup & dati</h3>
+      <p class="muted">Tutti i dati sono salvati solo sul tuo iPhone (localStorage). Esporta un backup JSON ogni tanto, soprattutto prima di reinstallare.</p>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap">
+        <button class="btn" id="backup-export">⤓ Esporta backup JSON</button>
+        <button class="btn ghost" id="backup-import">⤒ Importa</button>
+        <input type="file" id="backup-file" accept="application/json" hidden>
+        <button class="btn red" id="reset-all">↺ Reset</button>
+      </div>
+    </article>
+  </section>
+
+</main>
+
+<!-- Floating Action Button (quick add) -->
+<button class="fab" id="fab" aria-label="Quick add">＋</button>
+<div class="fab-menu" id="fab-menu">
+  <button class="fab-item" data-quick="task">    <span class="fab-ico">📋</span><span>Task</span></button>
+  <button class="fab-item" data-quick="note">    <span class="fab-ico">📝</span><span>Nota</span></button>
+  <button class="fab-item" data-quick="habit">   <span class="fab-ico">✓</span><span>Abitudine</span></button>
+  <button class="fab-item" data-quick="pomo">    <span class="fab-ico">🍅</span><span>Pomodoro</span></button>
+  <button class="fab-item" data-quick="grade">   <span class="fab-ico">🎓</span><span>Voto</span></button>
+</div>
+
+<!-- Bottom nav -->
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-tab="hub">    <span class="ico">⌂</span><span>HUB</span></button>
+  <button class="tab"    data-tab="agenda"> <span class="ico">▦</span><span>AGENDA</span></button>
+  <button class="tab"    data-tab="studio"> <span class="ico">📚</span><span>STUDIO</span></button>
+  <button class="tab"    data-tab="workout"><span class="ico">⚡</span><span>PALESTRA</span></button>
+  <button class="tab"    data-tab="habits"> <span class="ico">🔥</span><span>ABITUDINI</span></button>
+  <button class="tab"    data-tab="vita">   <span class="ico">◒</span><span>VITA</span></button>
+</nav>
+
+<!-- modules -->
+<script src="js/utils.js"></script>
+<script src="js/state.js"></script>
+<script src="js/confetti.js"></script>
+<script src="js/character.js"></script>
+<script src="js/score.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/agenda.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/workout.js"></script>
+<script src="js/habits.js"></script>
+<script src="js/vita.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/onboarding.js"></script>
+<script src="js/system.js"></script>
+<script src="js/gestures.js"></script>
+<script src="js/goals.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

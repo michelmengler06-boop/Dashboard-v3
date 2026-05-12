@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0716"/>
+      <stop offset="100%" stop-color="#1c1240"/>
+    </linearGradient>
+    <linearGradient id="rune" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bda7ff"/>
+      <stop offset="50%" stop-color="#9cf4df"/>
+      <stop offset="100%" stop-color="#76a9ff"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g filter="url(#glow)" stroke="url(#rune)" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="256,72 432,184 372,408 140,408 80,184"/>
+    <polygon points="256,140 376,212 332,360 180,360 136,212" opacity="0.45"/>
+    <path d="M256 72 L256 408 M80 184 L432 184 M140 408 L432 184 M372 408 L80 184"/>
+  </g>
+  <text x="256" y="304" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-weight="900" font-size="160" fill="url(#rune)" filter="url(#glow)">M</text>
+</svg>
